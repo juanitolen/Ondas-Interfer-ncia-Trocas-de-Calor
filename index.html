@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ondas, Interferência e Calorimetria — Física 1º EM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Lexend:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1210;
+    --surface:#121d1a;
+    --surface-2:#0f1815;
+    --border:#1e3530;
+    --text:#eaf6f1;
+    --text-dim:#9fc4ba;
+    --text-faint:#5f8077;
+    --radius:14px;
+    --accent:#5EFFB8;
+    --accent-soft:rgba(94,255,184,.12);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Lexend',system-ui,sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:'Sora',system-ui,sans-serif; line-height:1.25; margin:0 0 .5em; letter-spacing:-0.01em;}
+  p{margin:0 0 1em;}
+  a{color:var(--accent);}
+  .wave-divider{color:var(--accent); display:block; margin-bottom:.9rem; width:64px; height:16px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:clamp(2rem,6vw,4.5rem) clamp(1.25rem,5vw,4rem) 2.5rem;
+    background:radial-gradient(ellipse at 15% -10%, rgba(94,255,184,.14), transparent 55%) var(--bg);
+    border-bottom:1px solid var(--border);
+    overflow:hidden;
+  }
+  .hero-grid{
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+      repeating-linear-gradient(to right, rgba(94,255,184,.05) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(to bottom, rgba(94,255,184,.05) 0 1px, transparent 1px 48px);
+    -webkit-mask-image:linear-gradient(to bottom, black, transparent 85%);
+    mask-image:linear-gradient(to bottom, black, transparent 85%);
+  }
+  .hero-inner{position:relative; max-width:880px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:.78rem; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 1rem;
+  }
+  .hero h1{font-size:clamp(2rem,5.5vw,3.4rem); font-weight:800;}
+  .hero h1 span{color:var(--accent);}
+
+  /* ---------- SIMULATOR ---------- */
+  .sim{
+    position:relative; margin-top:2.25rem; max-width:880px;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:1.25rem;
+  }
+  .sim-header{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:baseline; margin-bottom:.75rem;}
+  .sim-label{font-family:'JetBrains Mono'; font-size:.72rem; letter-spacing:.18em; color:var(--text-faint); text-transform:uppercase;}
+  .sim-readout{font-family:'JetBrains Mono'; font-size:.85rem; color:var(--accent);}
+  #waveCanvas{width:100%; height:220px; display:block; border-radius:8px; background:var(--surface-2); border:1px solid var(--border);}
+  .sim-controls{margin-top:1rem;}
+  .sim-controls label{display:block; font-size:.85rem; color:var(--text-dim); margin-bottom:.5rem;}
+  input[type=range]{width:100%; accent-color:var(--accent); height:32px;}
+  .sim-scale{display:flex; justify-content:space-between; font-family:'JetBrains Mono'; font-size:.7rem; color:var(--text-faint); margin-top:.25rem;}
+  .sim-legend{display:flex; gap:1.25rem; flex-wrap:wrap; margin-top:1rem; font-size:.8rem; color:var(--text-dim);}
+  .sim-legend i{display:inline-block; width:18px; height:3px; margin-right:.4rem; vertical-align:middle; border-radius:2px;}
+
+  /* ---------- NAV ---------- */
+  .topnav{
+    position:sticky; top:0; z-index:10; display:flex; gap:.5rem; overflow-x:auto;
+    padding:.75rem clamp(1rem,4vw,3rem); background:rgba(11,18,16,.88); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border); scrollbar-width:none;
+  }
+  .topnav::-webkit-scrollbar{display:none;}
+  .topnav a{
+    --pill:var(--accent);
+    flex:0 0 auto; font-family:'JetBrains Mono'; font-size:.76rem; letter-spacing:.03em;
+    color:var(--text-dim); text-decoration:none; padding:.5rem .9rem;
+    border:1px solid var(--border); border-radius:999px; white-space:nowrap; transition:.18s;
+  }
+  .topnav a[data-accent="slate"]{--pill:#CBD5E1;}
+  .topnav a[data-accent="green"]{--pill:#5EFFB8;}
+  .topnav a[data-accent="cyan"]{--pill:#38BDF8;}
+  .topnav a[data-accent="violet"]{--pill:#A78BFA;}
+  .topnav a[data-accent="orange"]{--pill:#FB923C;}
+  .topnav a[data-accent="amber"]{--pill:#FBBF24;}
+  .topnav a:hover, .topnav a.active{color:var(--bg); background:var(--pill); border-color:transparent;}
+
+  /* ---------- CHAPTER ---------- */
+  main{max-width:1000px; margin:0 auto;}
+  .chapter{padding:clamp(2.5rem,6vw,4.5rem) clamp(1.25rem,5vw,4rem); border-bottom:1px solid var(--border);}
+  .chapter[data-accent="slate"]{--accent:#CBD5E1; --accent-soft:rgba(203,213,225,.1);}
+  .chapter[data-accent="green"], .formula-card[data-accent="green"]{--accent:#5EFFB8; --accent-soft:rgba(94,255,184,.12);}
+  .chapter[data-accent="cyan"], .formula-card[data-accent="cyan"]{--accent:#38BDF8; --accent-soft:rgba(56,189,248,.12);}
+  .chapter[data-accent="violet"], .formula-card[data-accent="violet"]{--accent:#A78BFA; --accent-soft:rgba(167,139,250,.12);}
+  .chapter[data-accent="orange"]{--accent:#FB923C; --accent-soft:rgba(251,146,60,.12); background:linear-gradient(180deg, transparent, rgba(251,146,60,.05));}
+  .formula-card[data-accent="orange"]{--accent:#FB923C; --accent-soft:rgba(251,146,60,.12);}
+  .chapter[data-accent="amber"]{--accent:#FBBF24; --accent-soft:rgba(251,191,36,.12);}
+
+  .section-head{margin-bottom:1.75rem;}
+  .section-num{
+    font-family:'JetBrains Mono'; font-size:.8rem; color:var(--accent);
+    border:1px solid var(--accent); border-radius:999px; padding:.3rem .8rem; margin-right:.75rem;
+  }
+  .chapter h2{display:inline; font-size:clamp(1.4rem,4vw,2.15rem);}
+  .chapter h2-wrap{display:block; margin-top:.6rem;}
+  .chapter h3{font-size:1.12rem; margin-top:2.25rem; padding-left:.7rem; border-left:3px solid var(--accent);}
+  .chapter h4{font-size:.95rem; margin-top:1.5rem; color:var(--accent); font-family:'JetBrains Mono'; letter-spacing:.04em; text-transform:uppercase; font-weight:600;}
+
+  /* ---------- CONTENT ELEMENTS ---------- */
+  .formula{
+    font-family:'JetBrains Mono'; background:var(--surface-2); border:1px solid var(--border);
+    border-left:3px solid var(--accent); border-radius:8px; padding:.9rem 1.1rem; margin:1rem 0;
+    font-size:1.05rem; overflow-x:auto;
+  }
+  .formula .lab{display:block; font-size:.68rem; letter-spacing:.18em; color:var(--text-faint); text-transform:uppercase; margin-bottom:.4rem;}
+  .formula small{display:block; font-family:'Lexend'; font-size:.82rem; color:var(--text-dim); margin-top:.35rem;}
+  .frac{display:inline-flex; flex-direction:column; align-items:stretch; justify-content:center; vertical-align:middle; margin:0 .2em; font-size:.85em; line-height:1.25; text-align:center;}
+  .frac .num{border-bottom:1.5px solid currentColor; padding:0 .25em .08em;}
+  .frac .den{padding:.08em .25em 0;}
+
+  .formula-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; margin:1.25rem 0;}
+  .formula-card{background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--accent); border-radius:var(--radius); padding:1.1rem 1.2rem;}
+  .formula-card h4{margin:0 0 .8rem; color:var(--accent); font-size:.78rem;}
+  .formula-card .formula{margin:.5rem 0; font-size:.92rem;}
+  .formula-card .formula:last-child{margin-bottom:0;}
+  .formula-card .formula small{display:inline; margin:0 0 0 .5em; color:var(--text-faint); font-size:.78em;}
+
+  .table-wrap{overflow-x:auto; margin:1.1rem 0; border:1px solid var(--border); border-radius:8px;}
+  table{width:100%; border-collapse:collapse; font-size:.92rem; min-width:480px;}
+  th,td{padding:.6rem .9rem; text-align:left; border-bottom:1px solid var(--border);}
+  thead th{background:var(--surface-2); color:var(--accent); font-family:'JetBrains Mono'; font-size:.74rem; text-transform:uppercase; letter-spacing:.07em;}
+  tbody tr:last-child td{border-bottom:none;}
+
+  .callout{background:var(--accent-soft); border:1px solid var(--accent); border-radius:8px; padding:.9rem 1.1rem; margin:1.25rem 0; font-size:.92rem;}
+  .callout strong{color:var(--accent);}
+
+  ul.theory-list{padding-left:1.3rem; margin:1rem 0;}
+  ul.theory-list li{margin-bottom:.4rem;}
+
+  .exercise{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem 1.4rem; margin:1.25rem 0;}
+  .exercise-head{display:flex; align-items:center; gap:.6rem; margin-bottom:.7rem;}
+  .exercise-badge{font-family:'JetBrains Mono'; font-size:.74rem; color:var(--bg); background:var(--accent); border-radius:6px; padding:.2rem .55rem; font-weight:600;}
+  .resolution{margin-top:.9rem;}
+  .resolution summary{
+    cursor:pointer; list-style:none; font-family:'JetBrains Mono'; font-size:.72rem; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--accent); padding:.4rem 0; user-select:none;
+  }
+  .resolution summary::-webkit-details-marker{display:none;}
+  .resolution summary::before{content:'▸ ';}
+  .resolution[open] summary::before{content:'▾ ';}
+  .resolution-body{
+    background:rgba(239,68,68,.08); border:1px solid rgba(239,68,68,.35); border-radius:8px;
+    padding:1rem 1.1rem; margin-top:.4rem; --accent:#EF4444;
+  }
+  .resolution-body .formula{margin:.5rem 0;}
+  .resolution-body .formula:last-child{margin-bottom:0;}
+  .resolution-body p:last-child{margin-bottom:0;}
+
+  ol.proposed{list-style:none; margin:1.25rem 0; padding:0; display:grid; gap:.7rem; counter-reset:item;}
+  ol.proposed li{display:flex; gap:.9rem; align-items:flex-start; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:.85rem 1rem; font-size:.95rem; counter-increment:item;}
+  ol.proposed li::before{
+    content:counter(item); font-family:'JetBrains Mono'; flex:0 0 auto; width:2rem; height:2rem;
+    display:flex; align-items:center; justify-content:center; border:1px solid var(--accent);
+    color:var(--accent); border-radius:6px; font-size:.85rem;
+  }
+
+  .procedure{padding-left:1.3rem; margin:1rem 0;}
+  .procedure li{margin-bottom:.6rem;}
+
+  /* ---------- GABARITO ---------- */
+  .gabarito-group{margin-bottom:1rem;}
+  .gabarito-group summary{
+    cursor:pointer; list-style:none; font-family:'Sora'; font-weight:600; font-size:1.05rem;
+    padding:1rem 1.25rem; background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    display:flex; justify-content:space-between; align-items:center; gap:1rem;
+  }
+  .gabarito-group summary::-webkit-details-marker{display:none;}
+  .gabarito-group summary::after{content:'+'; font-family:'JetBrains Mono'; color:var(--accent); font-size:1.3rem; flex:0 0 auto;}
+  .gabarito-group[open] summary::after{content:'–';}
+  .gabarito-group summary:hover{border-color:var(--accent);}
+  .gabarito-group .content{padding:1.1rem 1.25rem; border:1px solid var(--border); border-top:none; border-radius:0 0 10px 10px; background:var(--surface-2);}
+  .gabarito-group .content ol{padding-left:1.2rem; margin:0;}
+  .gabarito-group .content li{margin-bottom:.7rem; font-size:.94rem;}
+  .gabarito-group .content li:last-child{margin-bottom:0;}
+  .gabarito-group .content b{color:var(--accent);}
+
+  /* ---------- FOOTER / EXTRAS ---------- */
+  footer{padding:2.5rem clamp(1.25rem,5vw,4rem); text-align:center; color:var(--text-faint); font-size:.85rem;}
+  .to-top{
+    position:fixed; bottom:1.25rem; right:1.25rem; width:48px; height:48px; border-radius:50%;
+    background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:1.2rem;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    opacity:0; pointer-events:none; transition:opacity .25s; z-index:20;
+  }
+  .to-top.visible{opacity:1; pointer-events:auto;}
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  @media (max-width:640px){
+    .hero h1{font-size:1.8rem;}
+    #waveCanvas{height:190px;}
+    .sim-legend{font-size:.74rem; gap:.9rem;}
+    .chapter h3{margin-top:1.75rem;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">Física · 1º ano · Ensino Médio</p>
+    <h1>Ondas, Interferência <span>&amp; Trocas de Calor</span></h1>
+  </div>
+
+  <div class="sim">
+    <div class="sim-header">
+      <span class="sim-label">Simulador · Superposição de ondas</span>
+      <span class="sim-readout" id="simReadout">Δx = 0,00 λ — interferência construtiva</span>
+    </div>
+    <canvas id="waveCanvas" role="img" aria-label="Animação mostrando duas ondas e a onda resultante da soma delas"></canvas>
+    <div class="sim-controls">
+      <label for="phaseSlider">Arraste para mudar a diferença de percurso (Δx) entre a onda A e a onda B</label>
+      <input type="range" id="phaseSlider" min="0" max="2" step="0.25" value="0" aria-describedby="simReadout">
+      <div class="sim-scale"><span>0</span><span>λ/2</span><span>λ</span><span>3λ/2</span><span>2λ</span></div>
+    </div>
+    <div class="sim-legend">
+      <span><i style="background:#5EFFB8"></i>Onda A</span>
+      <span><i style="background:#38BDF8"></i>Onda B</span>
+      <span><i style="background:#ffffff"></i>Onda resultante (A + B)</span>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" id="topnav" aria-label="Navegação entre capítulos">
+  <a href="#formulas" data-accent="slate">Fórmulas</a>
+  <a href="#cap3" data-accent="green">Cap. 3 — Ondas</a>
+  <a href="#cap4" data-accent="cyan">Cap. 4 — Interferência I</a>
+  <a href="#cap5" data-accent="violet">Cap. 5 — Interferência II</a>
+  <a href="#lab" data-accent="orange">Laboratório — Calorimetria</a>
+  <a href="#gabarito" data-accent="amber">Gabarito</a>
+</nav>
+
+<main>
+
+  <!-- ===================== FÓRMULAS ===================== -->
+  <section class="chapter" id="formulas" data-accent="slate">
+    <div class="section-head">
+      <svg class="wave-divider" viewBox="0 0 64 16" fill="none" aria-hidden="true"><path d="M0 8 C 8 0,16 16,24 8 C 32 0,40 16,48 8 C 56 0,64 16,64 8" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="section-num">Resumo</span><h2>Fórmulas desta aula</h2>
+    </div>
+
+    <div class="formula-grid">
+      <div class="formula-card" data-accent="green">
+        <h4>Cap. 3 — Ondas</h4>
+        <div class="formula">v = λ · f</div>
+        <div class="formula">f = <span class="frac"><span class="num">1</span><span class="den">T</span></span></div>
+      </div>
+
+      <div class="formula-card" data-accent="cyan">
+        <h4>Cap. 4 — Interferência I</h4>
+        <div class="formula">A<sub>res</sub> = A₁ + A₂<small>construtiva</small></div>
+        <div class="formula">A<sub>res</sub> = |A₁ − A₂|<small>destrutiva</small></div>
+        <div class="formula">Δx = n·λ<small>construtiva</small></div>
+        <div class="formula">Δx = (n+<span class="frac"><span class="num">1</span><span class="den">2</span></span>)·λ<small>destrutiva</small></div>
+      </div>
+
+      <div class="formula-card" data-accent="violet">
+        <h4>Cap. 5 — Interferência II</h4>
+        <div class="formula">λ<sub>n</sub> = <span class="frac"><span class="num">2L</span><span class="den">n</span></span></div>
+        <div class="formula">f<sub>n</sub> = n · f₁</div>
+        <div class="formula">nó↔nó = <span class="frac"><span class="num">λ</span><span class="den">2</span></span><small>ventre↔ventre também</small></div>
+        <div class="formula">nó↔ventre = <span class="frac"><span class="num">λ</span><span class="den">4</span></span></div>
+      </div>
+
+      <div class="formula-card" data-accent="orange">
+        <h4>Lab — Calorimetria</h4>
+        <div class="formula">Q = m · c · ΔT<small>calor sensível</small></div>
+        <div class="formula">Q = m · L<small>calor latente</small></div>
+        <div class="formula">Σ Q = 0<small>sistema isolado</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CAPÍTULO 3 ===================== -->
+  <section class="chapter" id="cap3" data-accent="green">
+    <div class="section-head">
+      <svg class="wave-divider" viewBox="0 0 64 16" fill="none" aria-hidden="true"><path d="M0 8 C 8 0,16 16,24 8 C 32 0,40 16,48 8 C 56 0,64 16,64 8" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="section-num">Capítulo 3</span><h2>Ondas: Características e Equação da Onda</h2>
+    </div>
+
+    <div class="callout">Onda é uma perturbação que se propaga transportando <strong>energia</strong>, sem transportar matéria. A velocidade <strong>v = λ · f</strong> depende do meio, nunca da fonte.</div>
+
+    <h3>Classificação</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipo</th><th>Precisa de meio?</th><th>Exemplos</th></tr></thead>
+        <tbody>
+          <tr><td>Mecânica</td><td>Sim</td><td>som, corda, mar</td></tr>
+          <tr><td>Eletromagnética</td><td>Não</td><td>luz, rádio, raio X</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="theory-list">
+      <li><strong>Transversal</strong> — vibração perpendicular à propagação (corda, luz).</li>
+      <li><strong>Longitudinal</strong> — vibração paralela à propagação (som).</li>
+    </ul>
+
+    <h3>Elementos da onda</h3>
+    <ul class="theory-list">
+      <li><strong>Crista / vale</strong> — ponto mais alto / mais baixo.</li>
+      <li><strong>Amplitude (A)</strong> — altura máxima a partir do equilíbrio.</li>
+      <li><strong>Comprimento de onda (λ)</strong> — distância entre duas cristas consecutivas.</li>
+      <li><strong>Período (T)</strong> e <strong>frequência (f)</strong> — tempo de uma oscilação e nº de oscilações por segundo (f = 1/T).</li>
+    </ul>
+
+    <h4>Exercícios resolvidos</h4>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 1</span></div>
+      <p>Uma onda se propaga numa corda com comprimento de onda λ = 0,8 m e frequência f = 5 Hz. Calcule a velocidade de propagação.</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">v = λ · f = 0,8 × 5 = <strong>4 m/s</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 2</span></div>
+      <p>O som se propaga no ar a 340 m/s. Uma onda sonora tem comprimento de onda igual a 0,68 m. Determine a frequência e o período dessa onda.</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">f = <span class="frac"><span class="num">v</span><span class="den">λ</span></span> = <span class="frac"><span class="num">340</span><span class="den">0,68</span></span> = <strong>500 Hz</strong></div>
+          <div class="formula">T = <span class="frac"><span class="num">1</span><span class="den">f</span></span> = <span class="frac"><span class="num">1</span><span class="den">500</span></span> = 0,002 s = <strong>2 ms</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 3</span></div>
+      <p>Observando uma onda numa corda, mede-se que ela completa uma oscilação a cada 0,5 s, e a distância entre duas cristas consecutivas é de 4 m. Qual a velocidade de propagação?</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">v = <span class="frac"><span class="num">λ</span><span class="den">T</span></span> = <span class="frac"><span class="num">4</span><span class="den">0,5</span></span> = <strong>8 m/s</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <h4>Exercícios propostos</h4>
+    <ol class="proposed">
+      <li>Uma onda tem período de 0,02 s e comprimento de onda de 4 m. Calcule sua frequência e sua velocidade de propagação.</li>
+      <li>Uma onda eletromagnética (luz visível) se propaga no vácuo a c = 3 × 10⁸ m/s e tem frequência de 6 × 10¹⁴ Hz. Calcule o comprimento de onda dessa luz.</li>
+      <li>Um gerador de ondas produz 10 ondas em 2 segundos, cada uma com λ = 0,3 m. Determine a frequência, o período e a velocidade de propagação.</li>
+      <li>Classifique cada onda abaixo quanto à natureza (mecânica/eletromagnética) e quanto à direção de vibração (transversal/longitudinal): (a) som; (b) luz; (c) onda numa corda de violão; (d) onda na superfície da água.</li>
+      <li>Uma boia sobe e desce 12 vezes em 30 segundos devido a ondas no mar com comprimento de onda de 2,5 m. Calcule a frequência, o período e a velocidade de propagação dessas ondas.</li>
+    </ol>
+  </section>
+
+  <!-- ===================== CAPÍTULO 4 ===================== -->
+  <section class="chapter" id="cap4" data-accent="cyan">
+    <div class="section-head">
+      <svg class="wave-divider" viewBox="0 0 64 16" fill="none" aria-hidden="true"><path d="M0 8 C 8 0,16 16,24 8 C 32 0,40 16,48 8 C 56 0,64 16,64 8" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="section-num">Capítulo 4</span><h2>Interferência de Ondas I</h2>
+    </div>
+
+    <div class="callout">Quando duas ondas se encontram, o deslocamento resultante é a <strong>soma</strong> dos deslocamentos de cada uma — teste no simulador no topo da página!</div>
+
+    <ul class="theory-list">
+      <li><strong>Construtiva</strong> — ondas em fase (crista com crista): amplitudes se <strong>somam</strong>.</li>
+      <li><strong>Destrutiva</strong> — ondas em oposição de fase (crista com vale): amplitudes se <strong>subtraem</strong> (podem se anular).</li>
+    </ul>
+
+    <div class="callout">Para duas fontes em fase com o mesmo λ, a diferença de percurso Δx decide o resultado: <strong>Δx = n·λ</strong> → construtiva &nbsp;·&nbsp; <strong>Δx = (n + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)·λ</strong> → destrutiva.</div>
+
+    <h4>Exercícios resolvidos</h4>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 1</span></div>
+      <p>Duas ondas, de amplitudes A₁ = 3 cm e A₂ = 2 cm, chegam <strong>em fase</strong> a um ponto P. Qual a amplitude resultante?</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">A<sub>resultante</sub> = A₁ + A₂ = 3 + 2 = <strong>5 cm</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 2</span></div>
+      <p>As mesmas ondas do exercício anterior (A₁ = 3 cm e A₂ = 2 cm) chegam em <strong>oposição de fase</strong> ao ponto P. Qual a amplitude resultante?</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">A<sub>resultante</sub> = |A₁ − A₂| = |3 − 2| = <strong>1 cm</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 3</span></div>
+      <p>Dois alto-falantes emitem som em fase, com comprimento de onda λ = 2 m. Um ponto P está a 7 m do alto-falante A e a 10 m do alto-falante B. Determine o tipo de interferência em P.</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">Δx = 10 − 7 = 3 m</div>
+          <div class="formula"><span class="frac"><span class="num">Δx</span><span class="den">λ</span></span> = <span class="frac"><span class="num">3</span><span class="den">2</span></span> = 1,5 = (1 + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)</div>
+          <p>Como Δx = (n + <span class="frac"><span class="num">1</span><span class="den">2</span></span>)λ com n = 1, a interferência em P é <strong>destrutiva</strong>.</p>
+        </div>
+      </details>
+    </div>
+
+    <h4>Exercícios propostos</h4>
+    <ol class="proposed">
+      <li>Duas ondas, com amplitudes A₁ = 5 cm e A₂ = 5 cm, chegam em fase a um ponto P. Determine a amplitude resultante.</li>
+      <li>Duas ondas, com amplitudes A₁ = 4 cm e A₂ = 6 cm, chegam em oposição de fase a um ponto P. Determine a amplitude resultante.</li>
+      <li>Duas fontes sonoras emitem em fase, com λ = 1,5 m. A distância da fonte 1 até o ponto P é 9 m, e da fonte 2 até P é 12 m. Determine o tipo de interferência em P.</li>
+      <li>Repita o exercício anterior, mas considerando que a distância da fonte 2 até P passou a ser 9,75 m (mantendo a distância da fonte 1 igual a 9 m e λ = 1,5 m). Determine o novo tipo de interferência em P.</li>
+      <li>Fones de ouvido com cancelamento de ruído (<em>noise cancelling</em>) usam o princípio da interferência para reduzir o som ambiente. Explique, com base no que você aprendeu, como esse processo funciona.</li>
+    </ol>
+  </section>
+
+  <!-- ===================== CAPÍTULO 5 ===================== -->
+  <section class="chapter" id="cap5" data-accent="violet">
+    <div class="section-head">
+      <svg class="wave-divider" viewBox="0 0 64 16" fill="none" aria-hidden="true"><path d="M0 8 C 8 0,16 16,24 8 C 32 0,40 16,48 8 C 56 0,64 16,64 8" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="section-num">Capítulo 5</span><h2>Interferência de Ondas II</h2>
+    </div>
+
+    <div class="callout">Onda estacionária = onda incidente + onda refletida interferindo num meio limitado, formando <strong>nós</strong> (amplitude zero) e <strong>antinós</strong> (amplitude máxima) fixos.</div>
+
+    <p>Distância entre nós (ou entre antinós) consecutivos = <span class="frac"><span class="num">λ</span><span class="den">2</span></span> &nbsp;·&nbsp; distância nó ↔ antinó = <span class="frac"><span class="num">λ</span><span class="den">4</span></span></p>
+
+    <h3>Harmônicos numa corda fixa nas duas pontas</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Harmônico</th><th>n</th><th>Ventres</th><th>Nós</th></tr></thead>
+        <tbody>
+          <tr><td>Fundamental (1º)</td><td>1</td><td>1</td><td>2</td></tr>
+          <tr><td>2º</td><td>2</td><td>2</td><td>3</td></tr>
+          <tr><td>3º</td><td>3</td><td>3</td><td>4</td></tr>
+          <tr><td>n-ésimo</td><td>n</td><td>n</td><td>n + 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><strong>Ressonância:</strong> quando a frequência de uma força externa coincide com um harmônico do sistema, a amplitude de vibração cresce muito — podendo até danificar estruturas.</div>
+
+    <h4>Exercícios resolvidos</h4>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 1</span></div>
+      <p>Uma corda de violão tem comprimento L = 0,65 m e vibra no seu modo fundamental. A velocidade da onda na corda é 400 m/s. Determine o comprimento de onda e a frequência fundamental.</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">λ₁ = 2L = 2 × 0,65 = <strong>1,3 m</strong></div>
+          <div class="formula">f₁ = <span class="frac"><span class="num">v</span><span class="den">λ₁</span></span> = <span class="frac"><span class="num">400</span><span class="den">1,3</span></span> ≈ <strong>307,7 Hz</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 2</span></div>
+      <p>Uma corda de comprimento L = 1 m vibra no 3º harmônico. Determine o comprimento de onda e o número de nós e ventres.</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">λ₃ = <span class="frac"><span class="num">2L</span><span class="den">3</span></span> = <span class="frac"><span class="num">2</span><span class="den">3</span></span> ≈ <strong>0,667 m</strong></div>
+          <p>Pelo 3º harmônico (n = 3): <strong>3 ventres</strong> e <strong>4 nós</strong>.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 3</span></div>
+      <p>Numa onda estacionária, a distância entre dois nós consecutivos é 0,25 m. Qual o comprimento de onda?</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">distância entre nós = <span class="frac"><span class="num">λ</span><span class="den">2</span></span> &nbsp;→&nbsp; λ = 2 × 0,25 = <strong>0,5 m</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <h4>Exercícios propostos</h4>
+    <ol class="proposed">
+      <li>Uma corda de comprimento L = 0,8 m, na qual a velocidade da onda é 200 m/s, vibra no seu modo fundamental. Determine a frequência fundamental f₁.</li>
+      <li>Quantos nós e quantos ventres existem no 4º harmônico de uma corda fixa nas duas extremidades?</li>
+      <li>A distância entre um nó e o antinó adjacente, numa onda estacionária, é 0,15 m. Determine o comprimento de onda.</li>
+      <li>Explique, em poucas linhas, como o fenômeno da ressonância pode fazer com que uma estrutura (como uma ponte) sofra oscilações perigosamente grandes mesmo com uma força externa relativamente pequena.</li>
+      <li>Uma corda de comprimento L = 1,2 m vibra no 2º harmônico com frequência f₂ = 150 Hz. Determine a velocidade de propagação da onda nessa corda.</li>
+    </ol>
+  </section>
+
+  <!-- ===================== LABORATÓRIO ===================== -->
+  <section class="chapter" id="lab" data-accent="orange">
+    <div class="section-head">
+      <svg class="wave-divider" viewBox="0 0 64 16" fill="none" aria-hidden="true"><path d="M0 8 C 8 0,16 16,24 8 C 32 0,40 16,48 8 C 56 0,64 16,64 8" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="section-num">Laboratório</span><h2>Calorimetria: Trocas de Calor</h2>
+    </div>
+
+    <div class="callout"><strong>Q = m·c·ΔT</strong> muda a temperatura, sem mudar o estado (calor sensível). <strong>Q = m·L</strong> muda o estado físico, sem mudar a temperatura (calor latente). Em sistema isolado, <strong>ΣQ = 0</strong> — todos os corpos terminam na mesma temperatura final (Tₑ).</div>
+
+    <h3>Procedimento experimental</h3>
+    <p><strong>Materiais:</strong> calorímetro (ou garrafa térmica), termômetro, água quente, água fria, balança.</p>
+    <ol class="procedure">
+      <li>Meça massa e temperatura da água fria (m₁, T₁) e coloque no calorímetro.</li>
+      <li>Meça massa e temperatura da água quente (m₂, T₂).</li>
+      <li>Misture as duas e anote a temperatura final de equilíbrio (Tₑ medida).</li>
+      <li>Calcule o Tₑ <strong>teórico</strong>: m₁c(Tₑ − T₁) = m₂c(T₂ − Tₑ)</li>
+      <li>Compare Tₑ teórico × medido e discuta as perdas de calor.</li>
+    </ol>
+
+    <h4>Exercícios resolvidos</h4>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 1</span></div>
+      <p>Misturam-se 200 g de água a 80°C com 300 g de água a 20°C, num recipiente isolado. Determine a temperatura de equilíbrio (c<sub>água</sub> = 1 cal/g°C).</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <p>O calor cedido pela água quente é igual ao calor recebido pela água fria:</p>
+          <div class="formula">m₁c(T₁ − Tₑ) = m₂c(Tₑ − T₂)</div>
+          <div class="formula">200(80 − Tₑ) = 300(Tₑ − 20)</div>
+          <div class="formula">16000 − 200Tₑ = 300Tₑ − 6000</div>
+          <div class="formula">22000 = 500Tₑ &nbsp;→&nbsp; Tₑ = <strong>44°C</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 2</span></div>
+      <p>Quanta energia é necessária para elevar a temperatura de 500 g de água de 20°C para 80°C? (c<sub>água</sub> = 1 cal/g°C)</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">Q = m · c · ΔT = 500 × 1 × (80−20) = 500 × 1 × 60 = <strong>30000 cal = 30 kcal</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-head"><span class="exercise-badge">Exercício 3</span></div>
+      <p>Um bloco de alumínio de massa 100 g (c = 0,22 cal/g°C) absorve 2200 cal de calor. Qual a variação de temperatura sofrida pelo bloco?</p>
+      <details class="resolution">
+        <summary>Resolução</summary>
+        <div class="resolution-body">
+          <div class="formula">ΔT = <span class="frac"><span class="num">Q</span><span class="den">m · c</span></span> = <span class="frac"><span class="num">2200</span><span class="den">100 × 0,22</span></span> = <span class="frac"><span class="num">2200</span><span class="den">22</span></span> = <strong>100°C</strong></div>
+        </div>
+      </details>
+    </div>
+
+    <h4>Exercícios propostos</h4>
+    <ol class="proposed">
+      <li>Misturam-se 400 g de água a 90°C com 600 g de água a 10°C, num sistema isolado. Determine a temperatura de equilíbrio.</li>
+      <li>Calcule a quantidade de calor necessária para elevar a temperatura de 250 g de água de 25°C para 100°C.</li>
+      <li>Um bloco metálico de massa 50 g e calor específico 0,1 cal/g°C absorve 500 cal de calor. Qual a variação de temperatura desse bloco?</li>
+      <li>Uma porção de 150 g de água, inicialmente a 25°C, recebe 3000 cal de calor. Qual será sua temperatura final?</li>
+      <li>Dois corpos A e B são colocados em contato térmico dentro de um sistema isolado: Corpo A (massa 100 g, c = 0,5 cal/g°C, temperatura inicial 100°C) e Corpo B (massa 200 g, c = 1 cal/g°C, temperatura inicial 20°C). Determine a temperatura de equilíbrio do sistema.</li>
+    </ol>
+  </section>
+
+  <!-- ===================== GABARITO ===================== -->
+  <section class="chapter" id="gabarito" data-accent="amber">
+    <div class="section-head">
+      <svg class="wave-divider" viewBox="0 0 64 16" fill="none" aria-hidden="true"><path d="M0 8 C 8 0,16 16,24 8 C 32 0,40 16,48 8 C 56 0,64 16,64 8" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="section-num">Gabarito</span><h2>Respostas dos exercícios propostos</h2>
+    </div>
+
+    <details class="gabarito-group">
+      <summary>Capítulo 3 — Ondas</summary>
+      <div class="content">
+        <ol>
+          <li><b>1.</b> T = 0,02 s → f = <span class="frac"><span class="num">1</span><span class="den">T</span></span> = <b>50 Hz</b>; v = λf = 4 × 50 = <b>200 m/s</b></li>
+          <li><b>2.</b> λ = <span class="frac"><span class="num">v</span><span class="den">f</span></span> = <span class="frac"><span class="num">3×10⁸</span><span class="den">6×10¹⁴</span></span> = <b>5 × 10⁻⁷ m (500 nm)</b></li>
+          <li><b>3.</b> 10 ondas em 2 s → f = <b>5 Hz</b>; T = <span class="frac"><span class="num">1</span><span class="den">f</span></span> = <b>0,2 s</b>; v = λf = 0,3 × 5 = <b>1,5 m/s</b></li>
+          <li><b>4.</b> (a) som → mecânica, longitudinal · (b) luz → eletromagnética, transversal · (c) corda de violão → mecânica, transversal · (d) onda na água → mecânica, transversal</li>
+          <li><b>5.</b> 12 oscilações em 30 s → f = <span class="frac"><span class="num">12</span><span class="den">30</span></span> = <b>0,4 Hz</b>; T = <span class="frac"><span class="num">1</span><span class="den">f</span></span> = <b>2,5 s</b>; v = λf = 2,5 × 0,4 = <b>1 m/s</b></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="gabarito-group">
+      <summary>Capítulo 4 — Interferência de Ondas I</summary>
+      <div class="content">
+        <ol>
+          <li><b>1.</b> A₁ = A₂ = 5 cm, em fase → A<sub>res</sub> = 5 + 5 = <b>10 cm</b></li>
+          <li><b>2.</b> A₁ = 4 cm, A₂ = 6 cm, em oposição → A<sub>res</sub> = |6 − 4| = <b>2 cm</b></li>
+          <li><b>3.</b> Δx = 12 − 9 = 3 m; <span class="frac"><span class="num">Δx</span><span class="den">λ</span></span> = <span class="frac"><span class="num">3</span><span class="den">1,5</span></span> = <b>2</b> (inteiro) → <b>interferência construtiva</b></li>
+          <li><b>4.</b> Δx = 9,75 − 9 = 0,75 m; <span class="frac"><span class="num">Δx</span><span class="den">λ</span></span> = <span class="frac"><span class="num">0,75</span><span class="den">1,5</span></span> = <b>0,5</b> = (0 + <span class="frac"><span class="num">1</span><span class="den">2</span></span>) → <b>interferência destrutiva</b></li>
+          <li><b>5.</b> O fone gera, por meio de um microfone e um alto-falante interno, uma onda sonora com a mesma amplitude e frequência do ruído externo, mas <b>em oposição de fase</b> (defasada em 180°). Ao se somar à onda do ruído (princípio da superposição), ocorre <b>interferência destrutiva</b>, reduzindo o som percebido pelo usuário.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="gabarito-group">
+      <summary>Capítulo 5 — Interferência de Ondas II</summary>
+      <div class="content">
+        <ol>
+          <li><b>1.</b> λ₁ = 2L = 2 × 0,8 = 1,6 m; f₁ = <span class="frac"><span class="num">v</span><span class="den">λ₁</span></span> = <span class="frac"><span class="num">200</span><span class="den">1,6</span></span> = <b>125 Hz</b></li>
+          <li><b>2.</b> 4º harmônico (n = 4) → <b>4 ventres e 5 nós</b></li>
+          <li><b>3.</b> distância nó–antinó = <span class="frac"><span class="num">λ</span><span class="den">4</span></span> → λ = 4 × 0,15 = <b>0,6 m</b></li>
+          <li><b>4.</b> Quando a frequência da força externa (ex.: rajadas de vento) coincide com uma frequência natural (harmônico) da estrutura, ocorre <b>ressonância</b>: a energia transferida pela força se acumula a cada ciclo, fazendo a amplitude de oscilação crescer progressivamente — mesmo que a força em cada ciclo seja pequena, o efeito acumulado pode comprometer a estrutura.</li>
+          <li><b>5.</b> λ₂ = <span class="frac"><span class="num">2L</span><span class="den">2</span></span> = L = 1,2 m; v = λ₂ × f₂ = 1,2 × 150 = <b>180 m/s</b></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="gabarito-group">
+      <summary>Laboratório — Calorimetria</summary>
+      <div class="content">
+        <ol>
+          <li><b>1.</b> 400(90 − Tₑ) = 600(Tₑ − 10) → 36000 − 400Tₑ = 600Tₑ − 6000 → 42000 = 1000Tₑ → <b>Tₑ = 42°C</b></li>
+          <li><b>2.</b> Q = mcΔT = 250 × 1 × 75 = <b>18750 cal</b></li>
+          <li><b>3.</b> ΔT = <span class="frac"><span class="num">Q</span><span class="den">mc</span></span> = <span class="frac"><span class="num">500</span><span class="den">50 × 0,1</span></span> = <span class="frac"><span class="num">500</span><span class="den">5</span></span> = <b>100°C</b></li>
+          <li><b>4.</b> ΔT = <span class="frac"><span class="num">Q</span><span class="den">mc</span></span> = <span class="frac"><span class="num">3000</span><span class="den">150 × 1</span></span> = 20°C → T<sub>final</sub> = 25 + 20 = <b>45°C</b></li>
+          <li><b>5.</b> mₐcₐ(Tₐ − Tₑ) = m_bc_b(Tₑ − T_b) → 50(100−Tₑ) = 200(Tₑ−20) → 5000 − 50Tₑ = 200Tₑ − 4000 → 9000 = 250Tₑ → <b>Tₑ = 36°C</b></li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<footer>Bons estudos! · Física Ondulatória &amp; Calorimetria — 1º ano do Ensino Médio</footer>
+
+<button class="to-top" id="toTop" aria-label="Voltar ao topo">↑</button>
+
+<script>
+  // ---------- Active nav highlight ----------
+  const navLinks = document.querySelectorAll('#topnav a');
+  const sections = document.querySelectorAll('main .chapter');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector('#topnav a[href="#' + entry.target.id + '"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(s => observer.observe(s));
+
+  // ---------- Back to top ----------
+  const toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', () => {
+    toTop.classList.toggle('visible', window.scrollY > 600);
+  });
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // ---------- Wave interference simulator ----------
+  const canvas = document.getElementById('waveCanvas');
+  const ctx = canvas.getContext('2d');
+  const slider = document.getElementById('phaseSlider');
+  const readout = document.getElementById('simReadout');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let t = 0;
+  let W = 0, H = 0;
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = rect.width;
+    H = rect.height;
+  }
+
+  function classify(v) {
+    const mod = Math.round((v % 1) * 100) / 100;
+    if (mod === 0) return 'interferência construtiva (cristas coincidem)';
+    if (mod === 0.5) return 'interferência destrutiva (crista encontra vale)';
+    return 'interferência parcial';
+  }
+
+  function updateReadout() {
+    const v = parseFloat(slider.value);
+    readout.textContent = 'Δx = ' + v.toFixed(2).replace('.', ',') + ' λ — ' + classify(v);
+  }
+
+  function drawWave(yCenter, amp, phase, color, lw) {
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 2) {
+      const y = yCenter - amp * Math.sin(k * x - t + phase);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
+
+  function drawResultant(yCenter, amp, phaseB, color, lw) {
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 2) {
+      const yA = amp * Math.sin(k * x - t);
+      const yB = amp * Math.sin(k * x - t + phaseB);
+      const y = yCenter - (yA + yB);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
+
+  function drawDashedLine(y) {
+    ctx.beginPath();
+    ctx.setLineDash([4, 4]);
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.strokeStyle = 'rgba(159,196,186,0.25)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawLabel(text, y, color) {
+    ctx.fillStyle = color;
+    ctx.font = '12px JetBrains Mono, monospace';
+    ctx.fillText(text, 10, y - 6);
+  }
+
+  let k = 0.03;
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    k = (2 * Math.PI) / (W / 2.5);
+
+    const amp = H * 0.055;
+    const yA = H * 0.16;
+    const yB = H * 0.42;
+    const yR = H * 0.74;
+
+    const phaseB = parseFloat(slider.value) * 2 * Math.PI;
+
+    drawDashedLine(yA);
+    drawDashedLine(yB);
+    drawDashedLine(yR);
+
+    drawWave(yA, amp, 0, '#5EFFB8', 2);
+    drawWave(yB, amp, phaseB, '#38BDF8', 2);
+    drawResultant(yR, amp, phaseB, '#ffffff', 2.5);
+
+    drawLabel('A', yA - amp, '#5EFFB8');
+    drawLabel('B', yB - amp, '#38BDF8');
+    drawLabel('A + B', yR - amp * 2, '#ffffff');
+  }
+
+  function loop() {
+    t += 0.025;
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', () => { resizeCanvas(); render(); });
+  slider.addEventListener('input', () => { updateReadout(); if (reduceMotion) render(); });
+
+  resizeCanvas();
+  updateReadout();
+  if (reduceMotion) {
+    render();
+  } else {
+    loop();
+  }
+</script>
+
+</body>
+</html>
